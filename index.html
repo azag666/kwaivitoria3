@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acesso VIP | Victoria</title>
+    <meta name="description" content="Acesso VIP ao grupo de novidades. Fale agora com a atendente oficial.">
+    <style>
+        * { box-sizing: border-box; }
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100%;
+            background: #0b0b10;
+            color: #f2f2f5;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        a { color: inherit; text-decoration: none; }
+
+        #loading-overlay {
+            position: fixed; inset: 0;
+            background: #0b0b10;
+            display: flex; align-items: center; justify-content: center;
+            z-index: 9999;
+            transition: opacity .4s ease;
+        }
+        #loading-overlay.hidden { opacity: 0; pointer-events: none; }
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.15);
+            border-left-color: #ff3b7a;
+            border-radius: 50%;
+            width: 44px; height: 44px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .wrap {
+            max-width: 460px;
+            margin: 0 auto;
+            padding: 28px 22px 32px;
+            min-height: 100vh;
+            display: flex; flex-direction: column; justify-content: center;
+        }
+        .brand {
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            font-weight: 700;
+        }
+        .brand-badge {
+            width: 38px; height: 38px; border-radius: 50%;
+            background: linear-gradient(135deg, #ff3b7a, #b721ff);
+            display: flex; align-items: center; justify-content: center;
+            color: #fff; font-weight: 800; font-size: 16px;
+            box-shadow: 0 6px 18px rgba(255,59,122,0.35);
+        }
+        .online {
+            display: inline-flex; align-items: center; gap: 6px;
+            font-size: 12px; color: #7ce7a8;
+            margin-top: 10px; justify-content: center; width: 100%;
+        }
+        .online .dot { width: 7px; height: 7px; border-radius: 50%; background:#7ce7a8; box-shadow:0 0 8px #7ce7a8; }
+
+        h1 {
+            font-size: 24px; line-height: 1.25;
+            margin: 22px 0 8px;
+            font-weight: 800;
+            text-align: center;
+        }
+        h1 span { color: #ff3b7a; }
+        .subtitle {
+            margin: 0 0 18px;
+            color: #c8c8d3;
+            font-size: 14px; line-height: 1.5;
+            text-align: center;
+        }
+        .subtitle strong {
+            color: #fff;
+        }
+
+        .price-card {
+            background: #14141c;
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 14px 16px;
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            margin-bottom: 20px;
+        }
+        .price-card .label { font-size: 11px; color:#9a9aa8; text-transform: uppercase; letter-spacing: 1px; }
+        .price-card .value { font-size: 16px; font-weight: 800; margin-top: 2px; color: #7ce7a8; }
+        .tag {
+            background: linear-gradient(135deg,#ff3b7a,#b721ff);
+            color:#fff; font-size:11px; font-weight:700;
+            padding: 5px 9px; border-radius: 8px;
+            white-space: nowrap;
+            text-align: center;
+        }
+
+        .cta {
+            display: flex; align-items: center; justify-content: center;
+            gap: 10px;
+            width: 100%;
+            padding: 18px 18px;
+            background: linear-gradient(135deg, #26c281, #1fa06a);
+            color: #fff;
+            font-size: 17px; font-weight: 800;
+            border: 0; border-radius: 14px;
+            cursor: pointer;
+            box-shadow: 0 10px 24px rgba(38,194,129,0.35);
+            transition: transform .08s ease;
+            animation: pulse-btn 2s infinite ease-in-out;
+        }
+        
+        @keyframes pulse-btn {
+            0% { transform: scale(1); box-shadow: 0 10px 24px rgba(38,194,129,0.35); }
+            50% { transform: scale(1.03); box-shadow: 0 15px 35px rgba(38,194,129,0.55); }
+            100% { transform: scale(1); box-shadow: 0 10px 24px rgba(38,194,129,0.35); }
+        }
+
+        .cta:active { transform: translateY(1px); animation: none; }
+        .cta-note {
+            text-align: center;
+            font-size: 12px; color: #8d8d9a;
+            margin-top: 12px;
+        }
+
+        .info-section {
+            margin-top: 32px;
+            padding: 22px 18px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 14px;
+            font-size: 13px;
+            color: #9a9aa8;
+            line-height: 1.6;
+        }
+        .info-section h3 {
+            color: #f2f2f5;
+            font-size: 15px;
+            margin-top: 0;
+            margin-bottom: 14px;
+            font-weight: 700;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .info-section p {
+            margin-bottom: 12px;
+            text-align: justify;
+        }
+        .info-section p:last-child {
+            margin-bottom: 0;
+        }
+        .info-section .highlight-box {
+            display: block;
+            text-align: center;
+            color: #e2e2e8;
+            font-style: normal;
+            font-weight: 600;
+            margin: 16px 0;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px dashed rgba(255,255,255,0.15);
+        }
+
+        footer {
+            margin-top: 28px;
+            font-size: 12px; color: #6b6b78; text-align: center; line-height: 1.5;
+        }
+    </style>
+
+    <!-- Kwai Pixel -->
+    <script>
+        !function(k,w,a,i){if(k.kwaiq)return;i=k.kwaiq=function(){i.callMethod?i.callMethod.apply(i,arguments):i.queue.push(arguments)};if(!k._kwaiq)k._kwaiq=i;i.push=i;i.loaded=!0;i.version='1.0';i.queue=[];w=a.createElement('script');w.async=!0;w.src='https://analytics.kwai.com/pixel.js';a=a.getElementsByTagName('script')[0];a.parentNode.insertBefore(w,a)}(window, document,'script');
+        kwaiq('init', '308885513443502');
+        kwaiq('track', 'PageView');
+    </script>
+
+    <script>
+        (function () {
+            const CONFIG = {
+                PRESSEL_ID: 13,
+                WHITE_PAGE_URL: "https://t.me/victoriazabot?start=leadFALLBACK",
+                BOT_USERNAME: "victoriazabot",
+                API_BASE_URL: "https://hot-track.com"
+            };
+
+            window.__telegramUrl = CONFIG.WHITE_PAGE_URL;
+            window.__ready = false;
+
+            function getQueryParam(param) {
+                const urlParams = new URLSearchParams(window.location.search);
+                return urlParams.get(param);
+            }
+            function getKwaiClickId() {
+                const urlParams = new URLSearchParams(window.location.search);
+                return urlParams.get('clickid') || urlParams.get('callback');
+            }
+            function getCookie(name) {
+                const cookies = document.cookie.split('; ');
+                for (const cookie of cookies) {
+                    const equalIndex = cookie.indexOf('=');
+                    if (equalIndex === -1) continue;
+                    const cookieName = cookie.substring(0, equalIndex).trim();
+                    const cookieValue = cookie.substring(equalIndex + 1);
+                    if (cookieName === name) {
+                        return decodeURIComponent(cookieValue);
+                    }
+                }
+                return null;
+            }
+            function getFacebookCookies() {
+                return { fbp: getCookie('_fbp'), fbc: getCookie('_fbc') };
+            }
+            function isBot() {
+                return /facebookexternalhit|Facebot/i.test(navigator.userAgent);
+            }
+
+            async function registerClick() {
+                try {
+                    const { fbp, fbc } = getFacebookCookies();
+                    const kwaiClickId = getKwaiClickId() || getQueryParam('click_id') || getQueryParam('k_click_id');
+                    const kwaiCallback = getQueryParam('callback');
+
+                    const clickPayload = {
+                        presselId: CONFIG.PRESSEL_ID,
+                        referer: document.referrer || null,
+                        fbclid: getQueryParam('fbclid'),
+                        fbp: fbp,
+                        fbc: fbc,
+                        user_agent: navigator.userAgent,
+                        utm_source: getQueryParam('utm_source'),
+                        utm_campaign: getQueryParam('utm_campaign'),
+                        utm_medium: getQueryParam('utm_medium'),
+                        utm_content: getQueryParam('utm_content'),
+                        utm_term: getQueryParam('utm_term'),
+                        click_id: kwaiClickId,
+                        k_click_id: getQueryParam('k_click_id'),
+                        callback: kwaiCallback
+                    };
+
+                    if (kwaiClickId && typeof kwaiq !== 'undefined' && true) {
+                        kwaiq('track', 'ViewContent', { click_id: kwaiClickId });
+                        console.log('Evento ViewContent do Kwai disparado com click_id:', kwaiClickId);
+                    }
+
+                    const response = await fetch(CONFIG.API_BASE_URL + '/api/registerClick', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(clickPayload)
+                    });
+                    
+                    if (!response.ok) {
+                        const errorData = await response.json().catch(() => ({}));
+                        throw new Error(errorData.message || 'Falha ao registrar clique.');
+                    }
+                    
+                    const { click_id, pageview_sent_server_side } = await response.json();
+
+                    // Lógica detalhada do FBQ baseada na nova pressel
+                    if (!pageview_sent_server_side && typeof fbq !== 'undefined' && false) {
+                        fbq('track', 'ViewContent', {}, { eventID: click_id });
+                        console.log('Evento ViewContent disparado com eventID:', click_id);
+                    } else if (pageview_sent_server_side) {
+                        console.log('Evento PageView já foi enviado pelo servidor. Pulando envio no frontend.');
+                    } else if (!false) {
+                        console.log('Integração Meta não configurada. Pulando evento ViewContent.');
+                    } else {
+                        console.warn('fbq não definido. Não foi possível disparar ViewContent.');
+                    }
+
+                    window.__telegramUrl = `https://t.me/${CONFIG.BOT_USERNAME}?start=${click_id}`;
+                } catch (error) {
+                    console.error("Erro no registro do clique:", error);
+                    window.__telegramUrl = CONFIG.WHITE_PAGE_URL;
+                } finally {
+                    window.__ready = true;
+                    revealPage();
+                }
+            }
+
+            function revealPage() {
+                const overlay = document.getElementById('loading-overlay');
+                if (overlay) overlay.classList.add('hidden');
+            }
+
+            function startFlow() {
+                // Se for bot, não faz requisição pra API, apenas libera a página
+                if (isBot()) {
+                    revealPage();
+                    return;
+                }
+                
+                let attempts = 0;
+                const maxAttempts = 15;
+                const interval = setInterval(() => {
+                    const fbc = getCookie("_fbc");
+                    const fbclid = getQueryParam("fbclid");
+                    if (fbc || !fbclid || attempts >= maxAttempts) {
+                        clearInterval(interval);
+                        registerClick();
+                    }
+                    attempts++;
+                }, 200);
+
+                // Garante que a página sempre vai exibir após 5 segundos mesmo em falhas silenciosas
+                setTimeout(revealPage, 5000);
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', startFlow);
+            } else {
+                startFlow();
+            }
+
+            window.goToTelegram = function () {
+                if (typeof kwaiq !== 'undefined') {
+                    try { kwaiq('track', 'AddToCart'); } catch (e) {}
+                }
+                window.location.href = window.__telegramUrl || CONFIG.WHITE_PAGE_URL;
+            };
+        })();
+    </script>
+</head>
+<body>
+    <div id="loading-overlay" aria-hidden="true">
+        <div class="spinner"></div>
+    </div>
+
+    <main class="wrap">
+        <div class="brand">
+            <div class="brand-badge">V</div>
+            <div>Victoria <span style="color:#9a9aa8; font-weight:500;">• Oficial</span></div>
+        </div>
+        <div class="online">
+            <span class="dot"></span>
+            <span>Online agora</span>
+        </div>
+
+        <h1>Acesso VIP ao grupo de <span>Novidades</span></h1>
+        <p class="subtitle">Receba <strong>prévias grátis</strong> e acompanhe tudo de perto. Fale agora com a Victoria no Telegram e garanta sua vaga.</p>
+
+        <div class="price-card">
+            <div>
+                <div class="label">Acesso Vitalício</div>
+                <div class="value">Apenas R$ 17,00</div>
+            </div>
+            <div class="tag">ATUALIZAÇÕES<br>DIÁRIAS</div>
+        </div>
+
+        <button type="button" class="cta" onclick="goToTelegram()" aria-label="Falar agora no Telegram">
+            <span aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M9.99 15.6 9.83 19c.5 0 .72-.22 1-.48l2.4-2.29 4.97 3.63c.91.5 1.56.24 1.79-.84l3.25-15.2c.3-1.34-.48-1.86-1.37-1.53L1.18 9.5c-1.3.5-1.29 1.23-.22 1.56l4.86 1.52 11.3-7.13c.53-.33 1.02-.15.62.21L9.99 15.6z"/></svg>
+            </span>
+            Falar agora no Telegram
+        </button>
+        <div class="cta-note">Resposta imediata • Victoria está online</div>
+
+        <div class="info-section">
+            <h3>
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" style="color: #ff3b7a;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                Canal Oficial no Telegram
+            </h3>
+            <p>Se você viu o ícone/foto do Telegram no criativo, é porque usamos o Telegram como nosso canal oficial de comunicação (atualizações e contato).</p>
+            
+            <span class="highlight-box">Sem conteúdo adulto • Sem promessas enganosas • Linguagem neutra</span>
+            
+            <p><strong>Sobre:</strong> Perfil público que apresenta fatos, interesses e aspectos gerais da trajetória de forma clara, objetiva e respeitosa. As informações aqui são apresentadas para fins informativos, compatíveis com políticas de veiculação em plataformas de anúncios.</p>
+            <p>Para receber atualizações e/ou entrar em contato, utilize o nosso canal oficial no Telegram. Isso explica a presença do ícone/foto do Telegram em alguns criativos e perfis de divulgação.</p>
+        </div>
+
+        <footer>
+            © Victoria - Todos os direitos reservados.
+        </footer>
+    </main>
+</body>
+</html>
